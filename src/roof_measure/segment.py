@@ -25,3 +25,25 @@ class ThresholdSegmenter:
             return np.zeros(gray.shape, bool)
         biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
         return labels == biggest
+
+
+class SamSegmenter:
+    """Prompted segmentation with Meta's Segment Anything (ViT-B).
+
+    `point` is an (x, y) pixel click on the roof of interest.
+    """
+
+    def __init__(self, point, checkpoint="models/sam_vit_b.pth"):
+        from segment_anything import SamPredictor, sam_model_registry
+
+        self.point = point
+        self.predictor = SamPredictor(sam_model_registry["vit_b"](checkpoint=checkpoint))
+
+    def __call__(self, image: np.ndarray) -> np.ndarray:
+        self.predictor.set_image(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+        masks, scores, _ = self.predictor.predict(
+            point_coords=np.array([self.point]),
+            point_labels=np.array([1]),
+            multimask_output=True,
+        )
+        return masks[int(np.argmax(scores))]
