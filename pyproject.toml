@@ -1,0 +1,19 @@
+[project]
+name = "roof-measure"
+version = "0.1.0"
+description = "AI-assisted roof measurement from aerial imagery"
+requires-python = ">=3.9"
+dependencies = ["numpy", "opencv-python-headless"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+roof-measure = "roof_measure.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
